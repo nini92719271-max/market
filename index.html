@@ -47,11 +47,14 @@ footer{background:#122536;color:#d7e1e8;padding:34px 0;margin-top:25px}footer p{
         <div class="eyebrow">PARTS MARKETPLACE · BETA</div>
         <h1>找不到的零件，<br>來這裡找</h1>
         <p>冷門小零件、奇怪小雜物，搜關鍵字就有機會挖到。</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#browse">開始找零件　→</a>
-          <button class="btn btn-outline" onclick="openModal('wantModal')">我想找一個零件</button>
-        </div>
-      </div>
+       <div class="hero-actions">
+  <a class="btn btn-primary" href="#browse">挖冷門零件 →</a>
+  <button class="btn btn-outline" onclick="openModal('wantModal')">幫我找零件</button>
+  <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='電子零件';renderListings();location.href='#browse'">電子零件</button>
+  <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='小雜物';renderListings();location.href='#browse'">小雜物</button>
+  <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='機械五金';renderListings();location.href='#browse'">機械五金</button>
+</div>
+
       <div class="hero-card">
         <strong>不只刊登商品，更讓需求被看見。</strong>
         <p>你可以刊登手邊的零件，也可以留下正在尋找的型號與規格。平台初期由管理者協助整理與媒合。</p>
