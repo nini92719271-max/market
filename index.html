@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="迷路零件所：讓原本找不到的零件，終於有地方可以被找到。">
-<title>迷路零件所｜找不到的零件，來這裡找</title>
+<meta name="description" content="冷門小零件、奇怪小雜物，搜關鍵字就有機會挖到">
+<title>零件市集｜冷門小零件、奇怪小雜物，搜關鍵字就有機會挖到</title>
 <style>
 :root{--navy:#172b3a;--blue:#2563eb;--teal:#0f766e;--ink:#182230;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fa;--white:#fff;--radius:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
@@ -35,8 +35,8 @@ footer{background:#122536;color:#d7e1e8;padding:34px 0;margin-top:25px}footer p{
 <body>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#"><span class="logo">零</span>迷路零件所</a>
-    <nav><a href="#browse">找零件</a><a href="#categories">零件分類</a><a href="#how">交易流程</a><a href="#fees">收費說明</a><a href="#rules">平台規範</a><a href="#contact">聯絡我們</a></nav>
+    <a class="brand" href="#"><span class="logo">零</span>零件市集</a>
+    <nav><a href="#browse">找零件</a><a href="#categories">零件分類</a><a href="#how">平台說明</a><a href="#contact">聯絡我們</a></nav>
     <button class="btn btn-primary" onclick="openModal('sellModal')">＋ 刊登零件</button>
   </div>
 </header>
@@ -44,9 +44,9 @@ footer{background:#122536;color:#d7e1e8;padding:34px 0;margin-top:25px}footer p{
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow">LOST PARTS STATION · BETA</div>
-        <h1>找不到的零件，<br>來這裡找。</h1>
-        <p>讓原本難以尋找、停產或冷門的小零件，有一個被刊登、被搜尋、被需要的人找到的地方。</p>
+        <div class="eyebrow">PARTS MARKETPLACE · BETA</div>
+        <h1>找不到的零件，<br>來這裡找</h1>
+        <p>冷門小零件、奇怪小雜物，搜關鍵字就有機會挖到。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#browse">開始找零件　→</a>
           <button class="btn btn-outline" onclick="openModal('wantModal')">我想找一個零件</button>
@@ -100,61 +100,11 @@ footer{background:#122536;color:#d7e1e8;padding:34px 0;margin-top:25px}footer p{
         <div class="action-card"><div class="action-icon">📤</div><h3>我有零件要刊登</h3><p>填寫名稱、型號、規格、照片與價格，讓有需要的人找到它。</p><button class="btn btn-primary" onclick="openModal('sellModal')">刊登零件</button></div>
         <div class="action-card"><div class="action-icon">🔎</div><h3>我正在尋找零件</h3><p>即使目前沒有刊登，也可以留下需求，讓管理者協助留意與媒合。</p><button class="btn btn-dark" onclick="openModal('wantModal')">提交尋找需求</button></div>
       </div>
-      <div class="info-strip" style="margin-top:18px"><div><h3>找不到的零件，也值得有一個被找到的機會。</h3><p>迷路零件所初期採人工協助媒合，先累積真實需求與零件資料。</p></div><a class="btn btn-outline" href="#fees">查看收費方式</a></div>
+      <div class="info-strip" style="margin-top:18px"><div><h3>找不到的零件，也值得有一個被找到的機會。</h3><p>零件市集目前為測試版，歡迎提供建議，一起讓平台更好用。</p></div><a class="btn btn-outline" href="#contact">了解平台</a></div>
     </div>
   </section>
-
-  <section id="fees">
-    <div class="wrap">
-      <div class="section-head"><div><h2>收費說明</h2><p>先降低刊登門檻，讓更多冷門零件有機會被找到。</p></div></div>
-      <div class="two-col">
-        <div class="action-card">
-          <span class="tag">試營運期間</span><h3>目前全站免費</h3>
-          <p>會員註冊、刊登零件、發布尋找需求及搜尋皆不收費。</p>
-          <div class="price">成交服務費：NT$ 0</div>
-          <p class="muted">目前網站尚未串接線上付款或代收款，不會在網站上自動扣款。</p>
-        </div>
-        <div class="action-card">
-          <span class="tag">未來規劃・尚未生效</span><h3>建議成交服務費</h3>
-          <p>正式推出收費前，會先公告並取得使用者同意。</p>
-          <div class="price">成交金額 × 3%</div>
-          <p class="muted">建議最低 NT$5、最高 NT$300；運費由買賣雙方另行協議。</p>
-        </div>
-      </div>
-      <div class="action-card" style="margin-top:16px">
-        <h3>手續費試算（未來方案示意）</h3>
-        <div class="form-grid">
-          <div class="field"><label for="feeAmount">商品成交金額（NT$）</label><input id="feeAmount" type="number" min="0" value="500" oninput="calcFee()"></div>
-          <div class="field"><label>預估平台服務費</label><div class="price" id="feeResult">NT$ 15</div></div>
-        </div>
-        <p class="muted" id="feeExplanation">以 3% 計算，並套用最低 5 元、最高 300 元的建議上限。</p>
-      </div>
-    </div>
-  </section>
-  <section id="rules" style="padding-top:0">
-    <div class="wrap">
-      <div class="section-head"><div><h2>交易流程與平台規範</h2><p>先把基本規則說清楚，降低買賣雙方的誤會。</p></div></div>
-      <div class="two-col">
-        <div class="action-card"><h3>買家流程</h3><ol><li>搜尋名稱、品牌、型號或規格。</li><li>確認零件狀態、尺寸、適用機型與照片。</li><li>自行與賣家確認價格、運費及交付方式。</li><li>確認收到的零件符合雙方約定。</li></ol></div>
-        <div class="action-card"><h3>賣家流程</h3><ol><li>刊登清楚的名稱、型號、規格及實際照片。</li><li>如實標示新品、二手、故障或待整理狀態。</li><li>回覆買家問題，確認價格、運費及交付方式。</li><li>妥善包裝並保留寄送或交付紀錄。</li></ol></div>
-      </div>
-      <div class="action-card" style="margin-top:16px">
-        <h3>刊登與交易基本規範</h3>
-        <ul>
-          <li>不得刊登違法、來源不明、侵害他人權利或依法不得交易的物品。</li>
-          <li>不得以不實照片、錯誤型號、隱瞞瑕疵等方式誤導買家。</li>
-          <li>買賣雙方應在付款前確認零件型號、尺寸、相容性、數量、瑕疵及退換條件。</li>
-          <li>初期平台僅提供資訊刊登與需求媒合，不代收款、不保管商品，也不保證交易結果。</li>
-          <li>如發現疑似詐騙、違規或侵權內容，請透過聯絡方式通知平台管理者。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
 </main>
-<footer id="contact"><div class="wrap"><a class="brand" href="#" style="color:white"><span class="logo" style="background:#31536a">零</span>迷路零件所</a><p>讓原本找不到的零件，終於有地方可以被找到。</p><p>試營運原型：目前資料只存在使用者自己的瀏覽器，尚未連接共用資料庫、會員系統或線上付款。</p>
-<p>平台聯絡信箱：<span id="contactEmailDisplay">請由管理設定填入</span></p>
-<p><button class="btn btn-outline" onclick="openAdmin()">管理設定（僅此裝置）</button></p><p>© <span id="year"></span> 迷路零件所。品牌名稱及商標權仍須自行查詢與申請；網站程式可自行修改。</p></div></footer>
+<footer id="contact"><div class="wrap"><a class="brand" href="#" style="color:white"><span class="logo" style="background:#31536a">零</span>零件市集</a><p>讓原本找不到的零件，終於有地方可以被找到。</p><p>目前為測試展示版。正式上線前，請補上平台管理者聯絡方式、隱私權政策與交易規範。</p><p>© <span id="year"></span> 零件市集。網站內容及程式碼未經授權請勿複製或散布。</p></div></footer>
 
 <div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
  <div class="modal-box"><button class="close" onclick="closeModal('sellModal')" aria-label="關閉">×</button><h2 id="sellTitle">刊登一個零件</h2><div class="muted">提供清楚的型號與規格，能幫助買家找到你。</div>
@@ -181,26 +131,6 @@ footer{background:#122536;color:#d7e1e8;padding:34px 0;margin-top:25px}footer p{
   <div class="field full"><label>聯絡方式 *</label><input name="contact" required placeholder="請填可供聯絡的方式"></div>
  </div><div class="notice">測試版提醒：需求目前只儲存在這台裝置的瀏覽器，不會自動傳給平台管理者。</div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal('wantModal')">取消</button><button class="btn btn-primary" type="submit">儲存需求</button></div></form></div>
 </div>
-
-<div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
- <div class="modal-box">
-  <button class="close" onclick="closeModal('adminModal')" aria-label="關閉">×</button>
-  <h2 id="adminTitle">網站管理設定</h2>
-  <p class="muted">可在這裡修改網站名稱、標語、聯絡信箱及收費方案。設定只儲存在目前這台電腦的瀏覽器。</p>
-  <form id="adminForm"><div class="form-grid">
-   <div class="field"><label>網站名稱</label><input name="brand" value="迷路零件所" required></div>
-   <div class="field"><label>網站標語</label><input name="slogan" value="找不到的零件，來這裡找" required></div>
-   <div class="field"><label>聯絡信箱</label><input name="email" type="email" placeholder="請填入平台客服信箱"></div>
-   <div class="field"><label>試營運成交服務費（%）</label><input name="currentFee" type="number" min="0" max="100" step="0.1" value="0"></div>
-   <div class="field"><label>未來建議服務費（%）</label><input name="futureFee" type="number" min="0" max="100" step="0.1" value="3"></div>
-   <div class="field"><label>最低服務費（NT$）</label><input name="minFee" type="number" min="0" value="5"></div>
-   <div class="field"><label>最高服務費（NT$）</label><input name="maxFee" type="number" min="0" value="300"></div>
-  </div>
-  <div class="notice">注意：這個管理視窗不是有帳號密碼保護的後台。任何能使用這台電腦的人都可能修改設定。正式營運前必須建立真正的管理員登入與雲端資料庫。</div>
-  <div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal('adminModal')">取消</button><button type="submit" class="btn btn-primary">儲存設定</button></div></form>
- </div>
-</div>
-
 <div class="toast" id="toast"></div>
 <script>
 const starterParts=[
@@ -208,8 +138,8 @@ const starterParts=[
  {id:2,name:"不鏽鋼六角螺絲",model:"M4 × 20 mm",category:"機械五金",price:5,condition:"全新",location:"新北市",description:"示範刊登資料，可自行刪除或修改。",contact:"請替換成你的聯絡方式",icon:"⚙️"},
  {id:3,name:"洗衣機排水管接頭",model:"通用型（示範）",category:"家電零件",price:80,condition:"二手良品",location:"高雄市",description:"示範刊登資料，可自行刪除或修改。",contact:"請替換成你的聯絡方式",icon:"🧺"}
 ];
-let parts=JSON.parse(localStorage.getItem("lostPartsListings")||"null")||starterParts;
-function save(){localStorage.setItem("lostPartsListings",JSON.stringify(parts))}
+let parts=JSON.parse(localStorage.getItem("partsMarketListings")||"null")||starterParts;
+function save(){localStorage.setItem("partsMarketListings",JSON.stringify(parts))}
 function money(v){return Number(v)===0?"面議／免費":"NT$ "+Number(v).toLocaleString("zh-TW")}
 function renderListings(){
  const q=(document.getElementById("searchInput").value||"").trim().toLowerCase();
@@ -226,34 +156,9 @@ function openModal(id){document.getElementById(id).classList.add("show")}
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
 document.getElementById("sellForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));parts.unshift({...d,id:Date.now(),price:d.price||0,icon:({ "電子零件":"🔌","機械五金":"⚙️","家電零件":"🧺","汽機車零件":"🚗","模型／玩具":"🧩","其他零件":"📦"})[d.category]});save();renderListings();e.target.reset();closeModal("sellModal");toast("已儲存在目前瀏覽器！正式網站還需要連接雲端資料庫。")});
-document.getElementById("wantForm").addEventListener("submit",e=>{e.preventDefault();const requests=JSON.parse(localStorage.getItem("lostPartsRequests")||"[]");requests.unshift({...Object.fromEntries(new FormData(e.target)),id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem("lostPartsRequests",JSON.stringify(requests));e.target.reset();closeModal("wantModal");toast("尋找需求已儲存在目前瀏覽器！")});
+document.getElementById("wantForm").addEventListener("submit",e=>{e.preventDefault();const requests=JSON.parse(localStorage.getItem("partsMarketRequests")||"[]");requests.unshift({...Object.fromEntries(new FormData(e.target)),id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem("partsMarketRequests",JSON.stringify(requests));e.target.reset();closeModal("wantModal");toast("尋找需求已儲存在目前瀏覽器！")});
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
-document.getElementById("year").textContent=new Date().getFullYear();renderListings();calcFee();
-
-function calcFee(){
- const amount=Math.max(0,Number(document.getElementById("feeAmount").value||0));
- const settings=JSON.parse(localStorage.getItem("lostPartsSettings")||"{}");
- const rate=Number(settings.futureFee??3), min=Number(settings.minFee??5), max=Number(settings.maxFee??300);
- const fee=amount===0?0:Math.min(max,Math.max(min,Math.round(amount*rate/100)));
- document.getElementById("feeResult").textContent="NT$ "+fee.toLocaleString("zh-TW");
-}
-function openAdmin(){
- const s=JSON.parse(localStorage.getItem("lostPartsSettings")||"{}");
- const f=document.getElementById("adminForm");
- ["brand","slogan","email","currentFee","futureFee","minFee","maxFee"].forEach(k=>{if(s[k]!==undefined)f.elements[k].value=s[k]});
- openModal("adminModal");
-}
-document.getElementById("adminForm").addEventListener("submit",e=>{
- e.preventDefault();
- const d=Object.fromEntries(new FormData(e.target));
- localStorage.setItem("lostPartsSettings",JSON.stringify(d));
- document.title=d.brand+"｜"+d.slogan;
- document.querySelectorAll(".brand").forEach(el=>{el.innerHTML='<span class="logo">迷</span>'+esc(d.brand)});
- document.querySelector(".hero h1").innerHTML=esc(d.slogan).replace("，","，<br>");
- document.getElementById("contactEmailDisplay").textContent=d.email||"尚未設定";
- closeModal("adminModal");calcFee();toast("管理設定已儲存在目前瀏覽器。");
-});
-
+document.getElementById("year").textContent=new Date().getFullYear();renderListings();
 </script>
 </body>
 </html>
