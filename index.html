@@ -158,7 +158,7 @@ footer .logo{background:#8a6240 !important}</style>
   <div class="field"><label>品牌／型號</label><input name="model" placeholder="品牌、型號或料號"></div>
   <div class="field"><label>分類</label><select name="category"><option>未確定</option><option>電子零件</option><option>機械五金</option><option>家電零件</option><option>汽機車零件</option><option>模型／玩具</option><option>其他零件</option></select></div>
   <div class="field"><label>可接受預算</label><input name="budget" placeholder="例如：500 元內"></div>
-  <div class="field full"><label>規格／適用機型／補充說明</label><textarea name="description" rows="3"></textarea></div>
+  <div class="field full"><label>規格／適用機型／補充說明</label><textarea name="description" rows="3"></textarea></div>  <div class="field full"><label>零件照片（可拍照或從相簿選）</label><input type="file" id="wantPhoto" accept="image/*"><img id="wantPreview" alt="照片預覽" hidden style="max-width:100%;max-height:200px;object-fit:contain"></div>
   <div class="field full"><label>聯絡方式 *</label><input name="contact" required placeholder="請填可供聯絡的方式"></div>
  </div><div class="notice">測試版提醒：需求目前只儲存在這台裝置的瀏覽器，不會自動傳給平台管理者。</div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal('wantModal')">取消</button><button class="btn btn-primary" type="submit">儲存需求</button></div></form></div>
 </div>
@@ -187,9 +187,41 @@ function openModal(id){document.getElementById(id).classList.add("show")}
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
 document.getElementById("sellForm").addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));parts.unshift({...d,id:Date.now(),price:d.price||0,icon:({ "電子零件":"🔌","機械五金":"⚙️","家電零件":"🧺","汽機車零件":"🚗","模型／玩具":"🧩","其他零件":"📦"})[d.category]});save();renderListings();e.target.reset();closeModal("sellModal");toast("已儲存在目前瀏覽器！正式網站還需要連接雲端資料庫。")});
-document.getElementById("wantForm").addEventListener("submit",e=>{e.preventDefault();const requests=JSON.parse(localStorage.getItem("partsMarketRequests")||"[]");requests.unshift({...Object.fromEntries(new FormData(e.target)),id:Date.now(),createdAt:new Date().toISOString()});localStorage.setItem("partsMarketRequests",JSON.stringify(requests));e.target.reset();closeModal("wantModal");toast("尋找需求已儲存在目前瀏覽器！")});
-document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
 document.getElementById("year").textContent=new Date().getFullYear();renderListings();
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
+let wantPhotoData="";
+const wantForm=document.getElementById("wantForm");
+const wantPhoto=document.getElementById("wantPhoto");
+const wantPreview=document.getElementById("wantPreview");
+wantPhoto.addEventListener("change",()=>{
+  wantPhotoData="";wantPreview.hidden=true;
+  const file=wantPhoto.files[0];
+  if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const s=Math.min(1,800/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=img.width*s;c.height=img.height*s;
+    const g=c.getContext("2d");
+    g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+    g.drawImage(img,0,0,c.width,c.height);
+    wantPhotoData=c.toDataURL("image/jpeg",0.7);
+    wantPreview.src=wantPhotoData;wantPreview.hidden=false;
+    URL.revokeObjectURL(url);
+  };
+  img.onerror=()=>{wantPhoto.value="";URL.revokeObjectURL(url);toast("無法讀取這張照片，請換一張")};
+  img.src=url;
+});
+wantForm.addEventListener("reset",()=>{wantPhotoData="";wantPreview.hidden=true});
+wantForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  try{
+    const requests=JSON.parse(localStorage.getItem("partsMarketRequests")||"[]");
+    requests.unshift({...Object.fromEntries(new FormData(wantForm)),photo:wantPhotoData,id:Date.now(),createdAt:new Date().toISOString()});
+    localStorage.setItem("partsMarketRequests",JSON.stringify(requests));
+  }catch(err){toast("儲存失敗，瀏覽器空間可能已滿");return}
+  wantForm.reset();closeModal("wantModal");toast("尋找需求已儲存在目前瀏覽器！");
+});
 </script>
 </body>
 </html>
