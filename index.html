@@ -241,5 +241,40 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
+<script>
+(function () {
+  var input = document.getElementById('sellPhoto');
+  var data = document.getElementById('sellPhotoData');
+  var preview = document.getElementById('sellPreview');
+  function clear() { data.value = ''; preview.hidden = true; }
+
+  input.addEventListener('change', function () {
+    clear();
+    var file = input.files[0];
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var s = Math.min(1, 800 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = img.width * s;
+      c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      data.value = c.toDataURL('image/jpeg', 0.7);
+      preview.src = data.value;
+      preview.hidden = false;
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () {
+      alert('無法讀取這張照片，請換一張');
+      input.value = '';
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
+  input.form.addEventListener('reset', clear);
+})();
+</script>
 </body>
 </html>
