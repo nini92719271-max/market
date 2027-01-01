@@ -140,13 +140,19 @@ footer .logo{background:#8a6240 !important}</style>
 <div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
  <div class="modal-box"><button class="close" onclick="closeModal('sellModal')" aria-label="關閉">×</button><h2 id="sellTitle">刊登一個零件</h2><div class="muted">提供清楚的型號與規格，能幫助買家找到你。</div>
  <form id="sellForm"><div class="form-grid">
-  <div class="field"><label>零件名稱 *</label><input name="name" required placeholder="例如：電源開關"></div>
+  <div class="field"><label>物品名稱 *</label><input name="name" required placeholder="例如：電源開關"></div>
   <div class="field"><label>品牌／型號</label><input name="model" placeholder="例如：ABC-123"></div>
   <div class="field"><label>分類 *</label><select name="category" required><option value="">請選擇</option><option>電子零件</option><option>機械五金</option><option>家電零件</option><option>汽機車零件</option><option>模型／玩具</option><option>其他零件</option></select></div>
   <div class="field"><label>價格（新台幣）</label><input name="price" type="number" min="0" placeholder="可填 0 或面議"></div>
   <div class="field"><label>零件狀態</label><select name="condition"><option>全新</option><option>二手良品</option><option>故障／待整理</option></select></div>
   <div class="field"><label>所在地區</label><input name="location" placeholder="例如：台北市"></div>
   <div class="field full"><label>規格與說明</label><textarea name="description" rows="3" placeholder="尺寸、材質、適用機型、數量等"></textarea></div>
+  <div class="field full">
+  <label>零件照片（可拍照或從相簿選）</label>
+  <input type="file" accept="image/*" id="sellPhoto">
+  <input type="hidden" name="photo" id="sellPhotoData">
+  <img id="sellPreview" alt="照片預覽" hidden style="max-width:100%;max-height:200px;margin-top:8px">
+</div>
   <div class="field full"><label>聯絡方式 *</label><input name="contact" required placeholder="請填可供買家聯絡的方式"></div>
  </div><div class="notice">測試版提醒：資料目前只儲存在這台裝置的瀏覽器，不會自動傳到管理者或其他訪客。</div><div class="form-actions"><button type="button" class="btn btn-outline" onclick="closeModal('sellModal')">取消</button><button class="btn btn-primary" type="submit">儲存刊登</button></div></form></div>
 </div>
