@@ -72,7 +72,7 @@ footer .logo{background:#8a6240 !important}</style>
     <div class="wrap hero-grid">
       <div>
         <div class="eyebrow">PARTS MARKETPLACE · BETA</div>
-        <h1>找不到的零件，<br>來這裡找</h1>
+        <h1>拍照給我，<br>我幫你找</h1>
         <p>冷門小零件、奇怪小雜物，搜關鍵字就有機會挖到。</p>
              <div class="hero-actions">
           <a class="btn btn-primary" href="#browse">哩哩叩叩 →</a>
@@ -222,6 +222,18 @@ wantForm.addEventListener("submit",e=>{
   }catch(err){toast("儲存失敗，瀏覽器空間可能已滿");return}
   wantForm.reset();closeModal("wantModal");toast("尋找需求已儲存在目前瀏覽器！");
 });
+</script>
+<script>
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('button, a');
+  if (!el) return;
+  var text = el.textContent;
+  if (text.includes('提交尋找需求') || text.includes('幫我找零件')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.open('https://docs.google.com/forms/d/e/1FAIpQLSfmeTlwB6HmVaRrDcB97HUJsa9stCceKs6asGGPK4bDtzCZ-A/viewform', '_blank', 'noopener');
+  }
+}, true);
 </script>
 </body>
 </html>
