@@ -78,7 +78,7 @@ footer .logo{background:#8a6240 !important}</style>
           <a class="btn btn-primary" href="#browse">哩哩叩叩 →</a>
           <button class="btn btn-outline" onclick="openModal('wantModal')">幫我找零件</button>
           <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='電子零件';renderListings();location.href='#browse'">電子零件</button>
-          <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='其他零件';renderListings();location.href='#browse'">小雜物</button>
+          <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='其他零件';renderListings();location.href='#browse'">手作材料</button>
           <button class="btn btn-outline" onclick="document.getElementById('categoryFilter').value='機械五金';renderListings();location.href='#browse'">機械五金</button>
         </div>
       </div>
@@ -140,7 +140,7 @@ footer .logo{background:#8a6240 !important}</style>
 <div class="modal" id="sellModal" role="dialog" aria-modal="true" aria-labelledby="sellTitle">
  <div class="modal-box"><button class="close" onclick="closeModal('sellModal')" aria-label="關閉">×</button><h2 id="sellTitle">刊登一個零件</h2><div class="muted">提供清楚的型號與規格，能幫助買家找到你。</div>
  <form id="sellForm"><div class="form-grid">
-  <div class="field"><label>物品名稱 *</label><input name="name" required placeholder="例如：電源開關"></div>
+  <div class="field"><label>零件名稱 *</label><input name="name" required placeholder="例如：電源開關"></div>
   <div class="field"><label>品牌／型號</label><input name="model" placeholder="例如：ABC-123"></div>
   <div class="field"><label>分類 *</label><select name="category" required><option value="">請選擇</option><option>電子零件</option><option>機械五金</option><option>家電零件</option><option>汽機車零件</option><option>模型／玩具</option><option>其他零件</option></select></div>
   <div class="field"><label>價格（新台幣）</label><input name="price" type="number" min="0" placeholder="可填 0 或面議"></div>
@@ -274,6 +274,69 @@ document.addEventListener('click', function (e) {
   });
 
   input.form.addEventListener('reset', clear);
+})();
+</script>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbx6UJ04KUbS18y6oUF4G_Z-zUmhQ0ZK_TSoN45W_TEyaK1zB_Oqat94kplj2gm43qImBA/exec';
+
+  var form = document.getElementById('sellPhoto').form;
+  var notice = form.querySelector('.notice');
+  if (notice) notice.textContent = '送出後經管理者審核才會公開。名稱、說明、照片與聯絡方式都會顯示在網站上。';
+
+  // 送出刊登到後台
+  document.addEventListener('submit', function (e) {
+    if (e.target !== form) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var button = e.submitter;
+    if (button) button.disabled = true;
+    fetch(API, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.error);
+        form.reset();
+        closeModal('sellModal');
+        alert('已送出！審核通過後就會出現在網站上。');
+      })
+      .catch(function () { alert('送出失敗，請稍後再試。'); })
+      .finally(function () { if (button) button.disabled = false; });
+  }, true);
+
+  // 顯示已通過的刊登
+  function add(parent, tag, text) {
+    var el = document.createElement(tag);
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  fetch(API)
+    .then(function (r) { return r.json(); })
+    .then(function (items) {
+      if (!items.length) return;
+      var box = document.createElement('section');
+      box.className = 'wrap';
+      add(box, 'h2', '平台上的刊登');
+      var grid = add(box, 'div', '');
+      grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px';
+      items.forEach(function (p) {
+        var card = add(grid, 'div', '');
+        card.style.cssText = 'background:#fff;border:1px solid #e0cfb0;border-radius:16px;padding:16px;overflow-wrap:anywhere';
+        if (p.photoId) {
+          var img = add(card, 'img', '');
+          img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.photoId) + '&sz=w800';
+          img.alt = p.name;
+          img.style.cssText = 'width:100%;height:180px;object-fit:cover;border-radius:10px';
+        }
+        add(card, 'h3', p.name);
+        add(card, 'p', [p.category, p.model, p.condition, p.location].filter(Boolean).join('｜'));
+        add(card, 'p', '價格：' + (p.price || '面議'));
+        add(card, 'p', p.description);
+        add(card, 'p', '聯絡：' + p.contact);
+      });
+      document.querySelector('main').prepend(box);
+    })
+    .catch(function (err) { console.log('讀取刊登失敗', err); });
 })();
 </script>
 </body>
