@@ -280,7 +280,11 @@ document.addEventListener('click', function (e) {
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbx6UJ04KUbS18y6oUF4G_Z-zUmhQ0ZK_TSoN45W_TEyaK1zB_Oqat94kplj2gm43qImBA/exec';
   var form = document.querySelector('#sellModal form');
+  var KEY = 'myListings';
 
+  function mine() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
   function add(parent, tag, text) {
     var el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -288,37 +292,34 @@ document.addEventListener('click', function (e) {
     return el;
   }
 
-  // 換掉舊的單張照片欄位
   var old = document.getElementById('sellPhoto');
   if (old) old.closest('.field').remove();
 
+  // 一次選最多 3 張照片
   var contact = form.querySelector('[name=contact]').closest('.field');
-  function field(label) {
-    var f = document.createElement('div');
-    f.className = 'field full';
-    add(f, 'label', label);
-    contact.parentNode.insertBefore(f, contact);
-    return f;
-  }
+  var photoBox = document.createElement('div');
+  photoBox.className = 'field full';
+  contact.parentNode.insertBefore(photoBox, contact);
+  add(photoBox, 'label', '零件照片（可一次選 3 張）');
+  var input = add(photoBox, 'input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  var hidden = [1, 2, 3].map(function (n) {
+    var h = add(photoBox, 'input');
+    h.type = 'hidden';
+    h.name = 'photo' + n;
+    return h;
+  });
+  var previews = add(photoBox, 'div');
+  previews.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
 
-  // 3 張照片
-  var photoBox = field('零件照片（最多 3 張）');
-  [1, 2, 3].forEach(function (n) {
-    var input = add(photoBox, 'input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    var data = add(photoBox, 'input');
-    data.type = 'hidden';
-    data.name = 'photo' + n;
-    var preview = add(photoBox, 'img');
-    preview.hidden = true;
-    preview.style.cssText = 'max-width:100%;max-height:150px;margin:6px 0';
-    function clear() { data.value = ''; preview.hidden = true; }
-    form.addEventListener('reset', clear);
-    input.addEventListener('change', function () {
-      clear();
-      var file = input.files[0];
-      if (!file) return;
+  function clear() {
+    hidden.forEach(function (h) { h.value = ''; });
+    previews.textContent = '';
+  }
+  function shrink(file) {
+    return new Promise(function (done) {
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
@@ -327,21 +328,30 @@ document.addEventListener('click', function (e) {
         c.width = img.width * s;
         c.height = img.height * s;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        data.value = preview.src = c.toDataURL('image/jpeg', 0.7);
-        preview.hidden = false;
         URL.revokeObjectURL(url);
+        done(c.toDataURL('image/jpeg', 0.7));
       };
-      img.onerror = function () { alert('無法讀取這張照片，請換一張'); input.value = ''; };
+      img.onerror = function () { alert('有一張照片無法讀取'); done(''); };
       img.src = url;
     });
+  }
+  var ready = Promise.resolve();
+  input.addEventListener('change', function () {
+    var files = Array.from(input.files);
+    if (files.length > 3) alert('最多 3 張，只會使用前 3 張');
+    ready = ready.then(function () {
+      return Promise.all(files.slice(0, 3).map(shrink));
+    }).then(function (list) {
+      clear();
+      list.filter(Boolean).forEach(function (data, i) {
+        hidden[i].value = data;
+        var p = add(previews, 'img');
+        p.src = data;
+        p.style.cssText = 'width:90px;height:90px;object-fit:cover;border-radius:8px';
+      });
+    });
   });
-
-  var pass = add(field('下架密碼 *（至少 4 個字，請記住）'), 'input');
-  pass.type = 'password';
-  pass.name = 'pass';
-  pass.required = true;
-  pass.minLength = 4;
-  pass.autocomplete = 'new-password';
+  form.addEventListener('reset', clear);
 
   var notice = form.querySelector('.notice');
   if (notice) notice.textContent = '送出後會直接公開。名稱、說明、照片與聯絡方式都會顯示在網站上。';
@@ -356,19 +366,26 @@ document.addEventListener('click', function (e) {
     e.stopPropagation();
     var button = e.submitter;
     if (button) button.disabled = true;
-    post(Object.fromEntries(new FormData(form)))
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.error);
-        form.reset();
-        closeModal('sellModal');
-        alert('已送出！');
-        load();
-      })
-      .catch(function () { alert('送出失敗，請稍後再試。'); })
+    var token = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    ready.then(function () {
+      var body = Object.fromEntries(new FormData(form));
+      body.pass = token;
+      return post(body);
+    }).then(function (res) {
+      if (!res.ok) throw new Error(res.error);
+      try {
+        var m = mine();
+        m[res.id] = token;
+        localStorage.setItem(KEY, JSON.stringify(m));
+      } catch (err) {}
+      form.reset();
+      closeModal('sellModal');
+      alert('已送出！');
+      load();
+    }).catch(function () { alert('送出失敗，請稍後再試。'); })
       .finally(function () { if (button) button.disabled = false; });
   }, true);
 
-  // 刊登放在「最新刊登」標題下面
   var box = document.createElement('div');
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px';
   var title = Array.from(document.querySelectorAll('h2,h3')).find(function (h) { return h.textContent.includes('最新刊登'); });
@@ -376,9 +393,8 @@ document.addEventListener('click', function (e) {
   else document.querySelector('main').appendChild(box);
 
   function act(p, action, word) {
-    var pw = prompt('請輸入下架密碼');
-    if (!pw || !confirm('確定要' + word + '「' + p.name + '」嗎？')) return;
-    post({ action: action, id: p.id, pass: pw })
+    if (!confirm('確定要' + word + '「' + p.name + '」嗎？')) return;
+    post({ action: action, id: p.id, pass: mine()[p.id] })
       .then(function (res) {
         alert(res.ok ? '已' + word : (res.msg || '操作失敗'));
         if (res.ok) load();
@@ -388,6 +404,7 @@ document.addEventListener('click', function (e) {
 
   function load() {
     fetch(API).then(function (r) { return r.json(); }).then(function (items) {
+      var own = mine();
       box.textContent = '';
       items.forEach(function (p) {
         var card = add(box, 'div');
@@ -399,7 +416,7 @@ document.addEventListener('click', function (e) {
             var img = add(strip, 'img');
             img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800';
             img.alt = p.name;
-            img.style.cssText = 'height:180px;object-fit:cover;border-radius:10px;flex:0 0 ' + (p.photos.length > 1 ? '85%' : '100%') + ';width:0';
+            img.style.cssText = 'height:180px;object-fit:cover;border-radius:10px;width:0;flex:0 0 ' + (p.photos.length > 1 ? '85%' : '100%');
           });
         }
         add(card, 'h3', p.name);
@@ -407,7 +424,7 @@ document.addEventListener('click', function (e) {
         add(card, 'p', '價格：' + (p.price || '面議'));
         if (p.description) add(card, 'p', p.description);
         add(card, 'p', '聯絡：' + p.contact);
-        if (p.id) {
+        if (own[p.id]) {
           [['off', '下架'], ['delete', '刪除']].forEach(function (a) {
             var b = add(card, 'button', a[1]);
             b.type = 'button';
@@ -421,6 +438,7 @@ document.addEventListener('click', function (e) {
   }
   load();
 })();
+</script>
 </script>
 </body>
 </html>
