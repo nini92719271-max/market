@@ -58,7 +58,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 footer{background:#3b2719;color:#f3eadb}
 footer p{color:#d9c9ad}
 footer .logo{background:#8a6240 !important}</style>
-</head>
+
+<style>#listingGrid{display:none}</style></head>
 <body>
 <header>
   <div class="wrap nav">
@@ -171,11 +172,9 @@ footer .logo{background:#8a6240 !important}</style>
 <div class="toast" id="toast"></div>
 <script>
 const starterParts=[
- {id:1,name:"DC 12V 圓形電源接頭",model:"5.5 × 2.1 mm",category:"電子零件",price:35,condition:"全新",location:"台中市",description:"示範刊登資料，可自行刪除或修改。",contact:"請替換成你的聯絡方式",icon:"🔌"},
- {id:2,name:"不鏽鋼六角螺絲",model:"M4 × 20 mm",category:"機械五金",price:5,condition:"全新",location:"新北市",description:"示範刊登資料，可自行刪除或修改。",contact:"請替換成你的聯絡方式",icon:"⚙️"},
- {id:3,name:"洗衣機排水管接頭",model:"通用型（示範）",category:"家電零件",price:80,condition:"二手良品",location:"高雄市",description:"示範刊登資料，可自行刪除或修改。",contact:"請替換成你的聯絡方式",icon:"🧺"}
+
 ];
-let parts=JSON.parse(localStorage.getItem("partsMarketListings")||"null")||starterParts;
+let parts=[];
 function save(){localStorage.setItem("partsMarketListings",JSON.stringify(parts))}
 function money(v){return Number(v)===0?"面議／免費":"NT$ "+Number(v).toLocaleString("zh-TW")}
 function renderListings(){
