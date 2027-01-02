@@ -279,64 +279,147 @@ document.addEventListener('click', function (e) {
 <script>
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbx6UJ04KUbS18y6oUF4G_Z-zUmhQ0ZK_TSoN45W_TEyaK1zB_Oqat94kplj2gm43qImBA/exec';
+  var form = document.querySelector('#sellModal form');
 
-  var form = document.getElementById('sellPhoto').form;
+  function add(parent, tag, text) {
+    var el = document.createElement(tag);
+    if (text) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  // 換掉舊的單張照片欄位
+  var old = document.getElementById('sellPhoto');
+  if (old) old.closest('.field').remove();
+
+  var contact = form.querySelector('[name=contact]').closest('.field');
+  function field(label) {
+    var f = document.createElement('div');
+    f.className = 'field full';
+    add(f, 'label', label);
+    contact.parentNode.insertBefore(f, contact);
+    return f;
+  }
+
+  // 3 張照片
+  var photoBox = field('零件照片（最多 3 張）');
+  [1, 2, 3].forEach(function (n) {
+    var input = add(photoBox, 'input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    var data = add(photoBox, 'input');
+    data.type = 'hidden';
+    data.name = 'photo' + n;
+    var preview = add(photoBox, 'img');
+    preview.hidden = true;
+    preview.style.cssText = 'max-width:100%;max-height:150px;margin:6px 0';
+    function clear() { data.value = ''; preview.hidden = true; }
+    form.addEventListener('reset', clear);
+    input.addEventListener('change', function () {
+      clear();
+      var file = input.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 800 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = img.width * s;
+        c.height = img.height * s;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        data.value = preview.src = c.toDataURL('image/jpeg', 0.7);
+        preview.hidden = false;
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = function () { alert('無法讀取這張照片，請換一張'); input.value = ''; };
+      img.src = url;
+    });
+  });
+
+  var pass = add(field('下架密碼 *（至少 4 個字，請記住）'), 'input');
+  pass.type = 'password';
+  pass.name = 'pass';
+  pass.required = true;
+  pass.minLength = 4;
+  pass.autocomplete = 'new-password';
+
   var notice = form.querySelector('.notice');
   if (notice) notice.textContent = '送出後會直接公開。名稱、說明、照片與聯絡方式都會顯示在網站上。';
 
-  // 送出刊登到後台
+  function post(body) {
+    return fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+
   document.addEventListener('submit', function (e) {
     if (e.target !== form) return;
     e.preventDefault();
     e.stopPropagation();
     var button = e.submitter;
     if (button) button.disabled = true;
-    fetch(API, { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) })
-      .then(function (r) { return r.json(); })
+    post(Object.fromEntries(new FormData(form)))
       .then(function (res) {
         if (!res.ok) throw new Error(res.error);
         form.reset();
         closeModal('sellModal');
-        alert('已送出！審核通過後就會出現在網站上。');
+        alert('已送出！');
+        load();
       })
       .catch(function () { alert('送出失敗，請稍後再試。'); })
       .finally(function () { if (button) button.disabled = false; });
   }, true);
 
-  // 顯示已通過的刊登
-  function add(parent, tag, text) {
-    var el = document.createElement(tag);
-    el.textContent = text;
-    parent.appendChild(el);
-    return el;
+  // 刊登放在「最新刊登」標題下面
+  var box = document.createElement('div');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px';
+  var title = Array.from(document.querySelectorAll('h2,h3')).find(function (h) { return h.textContent.includes('最新刊登'); });
+  if (title) (title.closest('.section-head') || title).after(box);
+  else document.querySelector('main').appendChild(box);
+
+  function act(p, action, word) {
+    var pw = prompt('請輸入下架密碼');
+    if (!pw || !confirm('確定要' + word + '「' + p.name + '」嗎？')) return;
+    post({ action: action, id: p.id, pass: pw })
+      .then(function (res) {
+        alert(res.ok ? '已' + word : (res.msg || '操作失敗'));
+        if (res.ok) load();
+      })
+      .catch(function () { alert('操作失敗，請稍後再試。'); });
   }
-  fetch(API)
-    .then(function (r) { return r.json(); })
-    .then(function (items) {
-      if (!items.length) return;
-      var box = document.createElement('section');
-      box.className = 'wrap';
-      add(box, 'h2', '平台上的刊登');
-      var grid = add(box, 'div', '');
-      grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px';
+
+  function load() {
+    fetch(API).then(function (r) { return r.json(); }).then(function (items) {
+      box.textContent = '';
       items.forEach(function (p) {
-        var card = add(grid, 'div', '');
+        var card = add(box, 'div');
         card.style.cssText = 'background:#fff;border:1px solid #e0cfb0;border-radius:16px;padding:16px;overflow-wrap:anywhere';
-        if (p.photoId) {
-          var img = add(card, 'img', '');
-          img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.photoId) + '&sz=w800';
-          img.alt = p.name;
-          img.style.cssText = 'width:100%;height:180px;object-fit:cover;border-radius:10px';
+        if (p.photos.length) {
+          var strip = add(card, 'div');
+          strip.style.cssText = 'display:flex;gap:6px;overflow-x:auto';
+          p.photos.forEach(function (id) {
+            var img = add(strip, 'img');
+            img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w800';
+            img.alt = p.name;
+            img.style.cssText = 'height:180px;object-fit:cover;border-radius:10px;flex:0 0 ' + (p.photos.length > 1 ? '85%' : '100%') + ';width:0';
+          });
         }
         add(card, 'h3', p.name);
         add(card, 'p', [p.category, p.model, p.condition, p.location].filter(Boolean).join('｜'));
         add(card, 'p', '價格：' + (p.price || '面議'));
-        add(card, 'p', p.description);
+        if (p.description) add(card, 'p', p.description);
         add(card, 'p', '聯絡：' + p.contact);
+        if (p.id) {
+          [['off', '下架'], ['delete', '刪除']].forEach(function (a) {
+            var b = add(card, 'button', a[1]);
+            b.type = 'button';
+            b.className = 'btn btn-outline';
+            b.style.marginRight = '8px';
+            b.onclick = function () { act(p, a[0], a[1]); };
+          });
+        }
       });
-      document.querySelector('main').prepend(box);
-    })
-    .catch(function (err) { console.log('讀取刊登失敗', err); });
+    }).catch(function (err) { console.log('讀取刊登失敗', err); });
+  }
+  load();
 })();
 </script>
 </body>
